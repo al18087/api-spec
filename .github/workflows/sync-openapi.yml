@@ -1,0 +1,67 @@
+name: Sync OpenAPI to api-backend
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # 手動実行用
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-openapi
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: api-spec
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Generate openapi.yaml
+        working-directory: api-spec
+        run: |
+          npm ci
+          npm run build
+
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: al18087
+          repositories: api-backend
+          permission-contents: write
+          permission-pull-requests: write
+
+      - uses: actions/checkout@v7
+        with:
+          repository: al18087/api-backend
+          token: ${{ steps.app-token.outputs.token }}
+          path: api-backend
+
+      - name: Copy openapi.yaml
+        run: |
+          mkdir -p api-backend/openapi
+          cp api-spec/openapi/openapi.yaml api-backend/openapi/openapi.yaml
+
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          path: api-backend
+          branch: chore/sync-openapi
+          delete-branch: true
+          sign-commits: true # コミットもApp名義（Verified）にする
+          commit-message: "chore: openapi.yamlを更新"
+          title: "chore: openapi.yamlを更新"
+          body: |
+            api-specの変更を反映する自動生成PRです。
+
+            元コミット: https://github.com/${{ github.repository }}/commit/${{ github.sha }}

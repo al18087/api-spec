@@ -93,7 +93,7 @@ plugins {
 
 openApiGenerate {
     generatorName.set("spring")
-    inputSpec.set("$rootDir/../api-spec/openapi/openapi.yaml")
+    inputSpec.set("$rootDir/openapi/openapi.yaml")
     outputDir.set(layout.buildDirectory.dir("generated/openapi").get().asFile.path)
     apiPackage.set("com.example.taskmanagement.api")
     modelPackage.set("com.example.taskmanagement.api.model")
