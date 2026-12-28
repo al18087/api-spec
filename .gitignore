@@ -1,0 +1,3 @@
+node_modules/
+tsp-output/
+# openapi/openapi.yaml は生成物だが、バックエンドから参照・レビューしやすいようにコミットする

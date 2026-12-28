@@ -1,0 +1,18 @@
+# TypeSpec コンパイラ設定
+# `npm run build` で openapi/openapi.yaml を生成する
+emit:
+  - "@typespec/openapi3"
+
+options:
+  "@typespec/openapi3":
+    # 出力先: api-spec/openapi/openapi.yaml (バックエンドはこのファイルを参照する)
+    emitter-output-dir: "{project-root}/openapi"
+    output-file: "openapi.yaml"
+    file-type: yaml
+    openapi-versions:
+      - "3.0.0" # openapi-generator(Spring) との互換性を優先して 3.0 を出力
+    new-line: lf
+
+linter:
+  extends:
+    - "@typespec/http/all"
